@@ -36,3 +36,39 @@ def test_json():
     encoded_person_string = json.dumps(person_dictionary)
 
     assert encoded_person_string == json_string
+
+
+def test_json_errors():
+    """Test invalid JSON parsing/dumping, missing keys, and valid calls afterwards."""
+    person = {'first_name': 'John', 'last_name': 'Smith', 'age': 42}
+    person_copy = dict(person)
+
+    bad1 = False
+    try:
+        json.loads('')
+    except json.JSONDecodeError:
+        bad1 = True
+    assert bad1
+
+    bad2 = False
+    try:
+        json.loads('{')
+    except json.JSONDecodeError:
+        bad2 = True
+    assert bad2
+
+    bad3 = False
+    try:
+        json.dumps({1})
+    except TypeError:
+        bad3 = True
+    assert bad3
+
+    assert person.get('middle_name') is None
+    assert person == person_copy
+
+    user2 = {'first_name': 'Jane', 'last_name': 'Doe', 'age': 30}
+    txt2 = '{"first_name": "Jane", "last_name": "Doe", "age": 30}'
+    assert json.dumps(user2) == txt2
+    assert json.loads(txt2) == user2
+    assert json.loads(json.dumps(person)) == person
